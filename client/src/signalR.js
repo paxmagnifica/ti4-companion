@@ -18,6 +18,7 @@ export function SignalRConnectionProvider({ children }) {
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(`${CONFIG.apiUrl}/sessionHub`)
       .configureLogging(signalR.LogLevel.Information)
+      .withAutomaticReconnect()
       .build()
 
     async function start() {
@@ -31,8 +32,11 @@ export function SignalRConnectionProvider({ children }) {
       }
     }
 
+    // onclose fires only after all automatic reconnect attempts have failed.
+    // At that point, we retry starting a new connection after 10 seconds.
     connection.onclose(async () => {
-      await start()
+      console.warn('SignalR connection closed unexpectedly. Retrying in 10s...')
+      setTimeout(start, 10000)
     })
 
     start()
