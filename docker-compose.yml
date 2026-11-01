@@ -14,7 +14,7 @@ services:
     volumes:
       - ./client:/home/node/app
     ports:
-      - "3000:3000"
+      - "3031:3000"
     command: "yarn start"
     depends_on:
       - server
