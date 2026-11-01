@@ -12,6 +12,7 @@ import { useEdit, EditPromptProvider } from './Edit'
 import { useSessionContext, SessionContext } from './useSessionContext'
 import { useSession } from './queries'
 import { useRealTimeSession } from './useRealTimeSession'
+import { ConnectionStatusBanner } from './ConnectionStatusBanner'
 
 export const useSessionSecret = () => {
   const context = useSessionContext()
@@ -171,8 +172,10 @@ export function SessionContainer({ children }) {
   )
 
   return (
-    <FetchContext.Provider value={{ fetch: authorizedFetch }}>
-      <DomainErrorContext.Provider
+    <>
+      <ConnectionStatusBanner />
+      <FetchContext.Provider value={{ fetch: authorizedFetch }}>
+        <DomainErrorContext.Provider
         value={{
           ...originalDomainErrorContext,
           setError: setSessionError,
@@ -191,6 +194,7 @@ export function SessionContainer({ children }) {
           </PlasticColorsProvider>
         </ComboDispatchContext.Provider>
       </DomainErrorContext.Provider>
-    </FetchContext.Provider>
+      </FetchContext.Provider>
+    </>
   )
 }
