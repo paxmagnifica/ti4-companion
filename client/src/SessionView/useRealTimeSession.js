@@ -4,7 +4,7 @@ import { useSignalRConnection } from '../signalR'
 import useInvalidateQueries from '../useInvalidateQueries'
 
 export const useRealTimeSession = ({ sessionId }) => {
-  const signalRConnection = useSignalRConnection()
+  const { connection: signalRConnection } = useSignalRConnection()
   const invalidateQueries = useInvalidateQueries()
 
   useEffect(() => {
@@ -33,9 +33,25 @@ export const useRealTimeSession = ({ sessionId }) => {
       return () => null
     }
 
+    const handleReconnected = async (connectionId) => {
+      try {
+        console.log('Re-subscribing to session group after reconnect, connectionId:', connectionId)
+        await signalRConnection.invoke('UnsubscribeFromSession', sessionId)
+        await signalRConnection.invoke('SubscribeToSession', sessionId)
+      } catch (err) {
+        console.error('Failed to re-subscribe after reconnect:', err)
+      }
+    }
+
+    signalRConnection.onreconnected(handleReconnected)
+
+    // Initial subscribe
     signalRConnection.invoke('UnsubscribeFromSession', sessionId)
     signalRConnection.invoke('SubscribeToSession', sessionId)
 
-    return () => signalRConnection.invoke('UnsubscribeFromSession', sessionId)
+    return () => {
+      signalRConnection.offreconnected(handleReconnected)
+      signalRConnection.invoke('UnsubscribeFromSession', sessionId).catch(() => {})
+    }
   }, [signalRConnection, sessionId])
 }

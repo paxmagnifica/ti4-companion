@@ -6,13 +6,14 @@ import CONFIG from './config'
 const SignalRConnectionContext = React.createContext()
 
 export const useSignalRConnection = () => {
-  const signalRConnection = useContext(SignalRConnectionContext)
+  const value = useContext(SignalRConnectionContext)
 
-  return signalRConnection
+  return value
 }
 
 export function SignalRConnectionProvider({ children }) {
   const [signalRConnection, setSignalRConnection] = useState(null)
+  const [connectionState, setConnectionState] = useState('connecting') // 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
 
   useEffect(() => {
     const connection = new signalR.HubConnectionBuilder()
@@ -25,12 +26,27 @@ export function SignalRConnectionProvider({ children }) {
       try {
         await connection.start()
         setSignalRConnection(connection)
+        setConnectionState('connected')
         console.log('SignalR Connected.')
       } catch (err) {
         console.log(err)
+        setConnectionState('disconnected')
         setTimeout(start, 5000)
       }
     }
+
+    // onreconnecting fires when SignalR starts attempting to reconnect.
+    connection.onreconnecting((error) => {
+      console.warn('SignalR reconnecting:', error)
+      setConnectionState('reconnecting')
+    })
+
+    // onreconnected fires when the connection is successfully re-established.
+    // It passes the new connection ID assigned by the server.
+    connection.onreconnected((connectionId) => {
+      console.log('SignalR reconnected, connectionId:', connectionId)
+      setConnectionState('connected')
+    })
 
     // onclose fires only after all automatic reconnect attempts have failed.
     // At that point, we retry starting a new connection after 10 seconds.
@@ -51,7 +67,7 @@ export function SignalRConnectionProvider({ children }) {
   }, [])
 
   return (
-    <SignalRConnectionContext.Provider value={signalRConnection}>
+    <SignalRConnectionContext.Provider value={{ connection: signalRConnection, state: connectionState }}>
       {children}
     </SignalRConnectionContext.Provider>
   )
