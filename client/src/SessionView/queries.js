@@ -36,6 +36,7 @@ export const useSession = ({ sessionId, enabled, callback }) => {
       refetchInterval: (query) => {
         // If SignalR is disconnected, poll every 10s as fallback
         if (connectionState === 'disconnected') return 10 * 1000
+
         return false
       },
     },
@@ -86,6 +87,7 @@ export const useTimelineEvents = ({ sessionId, order = ORDER.ASC }) => {
       refetchInterval: (query) => {
         // If SignalR is disconnected, poll every 10s as fallback
         if (connectionState === 'disconnected') return 10 * 1000
+
         return false
       },
     },

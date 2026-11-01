@@ -1,5 +1,6 @@
 import React from 'react'
-import { Alert, Box } from '@material-ui/core'
+import { Box } from '@material-ui/core'
+import { Alert } from '@material-ui/lab'
 
 import { useSignalRConnection } from '../signalR'
 

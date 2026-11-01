@@ -176,24 +176,24 @@ export function SessionContainer({ children }) {
       <ConnectionStatusBanner />
       <FetchContext.Provider value={{ fetch: authorizedFetch }}>
         <DomainErrorContext.Provider
-        value={{
-          ...originalDomainErrorContext,
-          setError: setSessionError,
-        }}
-      >
-        <ComboDispatchContext.Provider value={pushEvent}>
-          <PlasticColorsProvider
-            hide={!showPlasticColors}
-            plasticColors={session?.colors}
-            toggle={togglePlasticColors}
-          >
-            <SessionContext.Provider value={contextValue}>
-              {children}
-              <EditPromptProvider />
-            </SessionContext.Provider>
-          </PlasticColorsProvider>
-        </ComboDispatchContext.Provider>
-      </DomainErrorContext.Provider>
+          value={{
+            ...originalDomainErrorContext,
+            setError: setSessionError,
+          }}
+        >
+          <ComboDispatchContext.Provider value={pushEvent}>
+            <PlasticColorsProvider
+              hide={!showPlasticColors}
+              plasticColors={session?.colors}
+              toggle={togglePlasticColors}
+            >
+              <SessionContext.Provider value={contextValue}>
+                {children}
+                <EditPromptProvider />
+              </SessionContext.Provider>
+            </PlasticColorsProvider>
+          </ComboDispatchContext.Provider>
+        </DomainErrorContext.Provider>
       </FetchContext.Provider>
     </>
   )

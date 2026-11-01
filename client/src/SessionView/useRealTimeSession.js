@@ -35,7 +35,10 @@ export const useRealTimeSession = ({ sessionId }) => {
 
     const handleReconnected = async (connectionId) => {
       try {
-        console.log('Re-subscribing to session group after reconnect, connectionId:', connectionId)
+        console.log(
+          'Re-subscribing to session group after reconnect, connectionId:',
+          connectionId,
+        )
         await signalRConnection.invoke('UnsubscribeFromSession', sessionId)
         await signalRConnection.invoke('SubscribeToSession', sessionId)
       } catch (err) {
@@ -51,7 +54,9 @@ export const useRealTimeSession = ({ sessionId }) => {
 
     return () => {
       signalRConnection.offreconnected(handleReconnected)
-      signalRConnection.invoke('UnsubscribeFromSession', sessionId).catch(() => {})
+      signalRConnection
+        .invoke('UnsubscribeFromSession', sessionId)
+        .catch(() => {})
     }
   }, [signalRConnection, sessionId])
 }

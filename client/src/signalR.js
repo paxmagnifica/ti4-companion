@@ -67,7 +67,9 @@ export function SignalRConnectionProvider({ children }) {
   }, [])
 
   return (
-    <SignalRConnectionContext.Provider value={{ connection: signalRConnection, state: connectionState }}>
+    <SignalRConnectionContext.Provider
+      value={{ connection: signalRConnection, state: connectionState }}
+    >
       {children}
     </SignalRConnectionContext.Provider>
   )
