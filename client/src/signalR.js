@@ -41,7 +41,13 @@ export function SignalRConnectionProvider({ children }) {
 
     start()
 
-    return () => connection.current.stop()
+    return () => {
+      if (connection.state !== signalR.HubConnectionState.Disconnected) {
+        connection.stop().catch(() => {
+          // stop() can throw if the connection is already closing
+        })
+      }
+    }
   }, [])
 
   return (
