@@ -3,6 +3,7 @@ import { useQuery } from 'react-query'
 import CONFIG from '../config'
 import { handleErrors } from '../shared/errorHandling'
 import { useFetch } from '../useFetch'
+import { useSignalRConnection } from '../signalR'
 
 export const ORDER = {
   ASC: 'asc',
@@ -16,6 +17,7 @@ export const queryKeys = {
 
 export const useSession = ({ sessionId, enabled, callback }) => {
   const { fetch } = useFetch()
+  const { state: connectionState } = useSignalRConnection()
 
   const { data, ...queryInfo } = useQuery(
     queryKeys.session(sessionId),
@@ -31,6 +33,11 @@ export const useSession = ({ sessionId, enabled, callback }) => {
     {
       onSuccess: callback,
       enabled: enabled && Boolean(sessionId),
+      refetchInterval: (query) => {
+        // If SignalR is disconnected, poll every 10s as fallback
+        if (connectionState === 'disconnected') return 10 * 1000
+        return false
+      },
     },
   )
 
@@ -54,6 +61,7 @@ const parsePayload = (serializedPayload) => {
 
 export const useTimelineEvents = ({ sessionId, order = ORDER.ASC }) => {
   const { fetch } = useFetch()
+  const { state: connectionState } = useSignalRConnection()
 
   const { data, ...queryInfo } = useQuery(
     queryKeys.timeline(sessionId),
@@ -75,6 +83,11 @@ export const useTimelineEvents = ({ sessionId, order = ORDER.ASC }) => {
     },
     {
       placeholderData: [],
+      refetchInterval: (query) => {
+        // If SignalR is disconnected, poll every 10s as fallback
+        if (connectionState === 'disconnected') return 10 * 1000
+        return false
+      },
     },
   )
 
