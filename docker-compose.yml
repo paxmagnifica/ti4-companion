@@ -66,3 +66,16 @@ services:
       - ./server:/source
       - serverBin:/source/bin
       - serverObj:/source/obj
+  run-tests:
+    stdin_open: true
+    tty: true
+    build:
+      context: ./server
+      dockerfile: Dockerfile.migrations
+    depends_on:
+      - postgres
+    volumes:
+      - ./server:/server
+      - ./serverTests:/serverTests
+    working_dir: /serverTests
+    command: dotnet test
