@@ -12,6 +12,7 @@ import { useEdit, EditPromptProvider } from './Edit'
 import { useSessionContext, SessionContext } from './useSessionContext'
 import { useSession } from './queries'
 import { useRealTimeSession } from './useRealTimeSession'
+import { ConnectionStatusBanner } from './ConnectionStatusBanner'
 
 export const useSessionSecret = () => {
   const context = useSessionContext()
@@ -171,26 +172,29 @@ export function SessionContainer({ children }) {
   )
 
   return (
-    <FetchContext.Provider value={{ fetch: authorizedFetch }}>
-      <DomainErrorContext.Provider
-        value={{
-          ...originalDomainErrorContext,
-          setError: setSessionError,
-        }}
-      >
-        <ComboDispatchContext.Provider value={pushEvent}>
-          <PlasticColorsProvider
-            hide={!showPlasticColors}
-            plasticColors={session?.colors}
-            toggle={togglePlasticColors}
-          >
-            <SessionContext.Provider value={contextValue}>
-              {children}
-              <EditPromptProvider />
-            </SessionContext.Provider>
-          </PlasticColorsProvider>
-        </ComboDispatchContext.Provider>
-      </DomainErrorContext.Provider>
-    </FetchContext.Provider>
+    <>
+      <ConnectionStatusBanner />
+      <FetchContext.Provider value={{ fetch: authorizedFetch }}>
+        <DomainErrorContext.Provider
+          value={{
+            ...originalDomainErrorContext,
+            setError: setSessionError,
+          }}
+        >
+          <ComboDispatchContext.Provider value={pushEvent}>
+            <PlasticColorsProvider
+              hide={!showPlasticColors}
+              plasticColors={session?.colors}
+              toggle={togglePlasticColors}
+            >
+              <SessionContext.Provider value={contextValue}>
+                {children}
+                <EditPromptProvider />
+              </SessionContext.Provider>
+            </PlasticColorsProvider>
+          </ComboDispatchContext.Provider>
+        </DomainErrorContext.Provider>
+      </FetchContext.Provider>
+    </>
   )
 }

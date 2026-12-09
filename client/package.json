@@ -2,6 +2,12 @@
   "name": "client",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "yarn@4.18.1",
+  "resolutions": {
+    "get-intrinsic": "1.2.7",
+    "@babel/preset-env": "7.12.1",
+    "babel-preset-current-node-syntax": "1.0.1"
+  },
   "dependencies": {
     "@material-ui/core": "^4.12.3",
     "@material-ui/icons": "^4.11.2",
@@ -26,7 +32,7 @@
     "react-helmet": "^6.1.0",
     "react-highlight-words": "^0.17.0",
     "react-i18next": "^11.12.0",
-    "react-qr-code": "^2.0.2",
+    "react-qr-code": "2.0.21",
     "react-query": "^3.33.5",
     "react-router-dom": "^5.3.0",
     "react-scripts": "4.0.3",

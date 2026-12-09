@@ -187,6 +187,8 @@ const queryClient = new QueryClient({
     queries: {
       notifyOnChangeProps: 'tracked',
       refetchOnWindowFocus: !config.isDevelopment,
+      staleTime: 30 * 1000,
+      retry: 2,
     },
   },
 })
