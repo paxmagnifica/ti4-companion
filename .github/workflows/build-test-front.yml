@@ -10,14 +10,28 @@ jobs:
     name: Build and test client
 
     runs-on: ubuntu-latest
+
+    env:
+      # react-scripts 4 uses webpack 4, which hashes with MD4. MD4 only lives in the
+      # OpenSSL 3 legacy provider, so it has to be enabled explicitly on modern Node.
+      NODE_OPTIONS: --openssl-legacy-provider
+
+    defaults:
+      run:
+        working-directory: client
+
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: "16"
-          # cache: 'yarn'
-          # cache-dependency-path: client/yarn.lock
-      - run: yarn --cwd client install
-      - run: DISABLE_ESLINT_PLUGIN=true yarn --cwd client build
-      - run: yarn --cwd client eslint --quiet --config .eslintrc.json .
-      - run: yarn --cwd client test
+          node-version: "26"
+          cache: 'yarn'
+          cache-dependency-path: client/yarn.lock
+      # client/yarn.lock is a Yarn Berry (v4) lockfile and client/package.json pins the
+      # yarn version via "packageManager", so use corepack instead of the Yarn 1 that is
+      # preinstalled on the runner (Yarn 1 cannot read the lockfile and re-resolves everything).
+      - run: corepack enable && yarn --version
+      - run: yarn install --immutable
+      - run: DISABLE_ESLINT_PLUGIN=true yarn build
+      - run: yarn eslint --quiet --config .eslintrc.json .
+      - run: yarn test --watchAll=false
